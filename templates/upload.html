@@ -7,9 +7,10 @@
   <title>Upload photos</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
-<body class="upload-page">
+<body class="upload-page" data-theme="{{ theme }}">
+  <div class="snow" aria-hidden="true"><i></i><i></i></div>
   <main class="upload-shell">
-    <h1>Welcome to the 271 Halloween Photo Share!</h1>
+    <h1>{{ upload_heading }}</h1>
 
     <section class="name-bar" id="nameBar">
       <label class="field" for="nameInput">

@@ -37,7 +37,16 @@
   let qrLoaded = "";
   let qrPreviewTimer = null;
 
-  const GROUP_LABELS = { classic: "Classic", spooky: "Spooky" };
+  const theme = document.getElementById("theme");
+  const uploadHeading = document.getElementById("uploadHeading");
+  const decorations = document.getElementById("decorations");
+  const saveTheme = document.getElementById("saveTheme");
+  const themeStatus = document.getElementById("themeStatus");
+  let availableThemes = [];
+  let themeDirty = false;
+  let themeLoaded = "";
+
+  const GROUP_LABELS = { classic: "Classic", spooky: "Halloween", christmas: "Christmas" };
   let availableTransitions = [];
   let transitionsDirty = false;
 
@@ -69,6 +78,7 @@
     }
     renderTransitions(data);
     renderQr(data);
+    renderTheme(data);
     count.textContent = `(${data.images.length})`;
     grid.innerHTML = "";
     for (const img of data.images) {
@@ -136,6 +146,86 @@
     qrBaseUrl.value = data.qr.base_url;
     updateQrPreview();
   }
+
+  function renderTheme(data) {
+    if (!theme.options.length && Array.isArray(data.available_themes)) {
+      availableThemes = data.available_themes;
+      for (const t of availableThemes) theme.add(new Option(t.label, t.name));
+      if (Array.isArray(data.decoration_options)) {
+        for (const [name, label] of data.decoration_options) decorations.add(new Option(label, name));
+      }
+    }
+    if (themeDirty || !data.theme) return;
+    const key = JSON.stringify([data.theme, data.upload_heading, data.decorations, data.theme_title]);
+    if (key === themeLoaded) return;
+    themeLoaded = key;
+    theme.value = data.theme;
+    theme.dataset.current = data.theme;
+    uploadHeading.value = data.upload_heading || "";
+    uploadHeading.placeholder = data.theme_title || "";
+    decorations.value = data.decorations;
+  }
+
+  function readThemeForm() {
+    return {
+      theme: theme.value,
+      upload_heading: uploadHeading.value.trim(),
+      decorations: decorations.value,
+    };
+  }
+
+  const themeKey = () =>
+    JSON.stringify([theme.value, uploadHeading.value.trim(), decorations.value, uploadHeading.placeholder]);
+
+  [uploadHeading, decorations].forEach((el) =>
+    el.addEventListener("input", () => {
+      themeDirty = true;
+      setMsg(themeStatus, "Unsaved changes");
+    })
+  );
+
+  theme.addEventListener("change", () => {
+    const next = availableThemes.find((t) => t.name === theme.value);
+    const previous = availableThemes.find((t) => t.name === theme.dataset.current);
+    if (!next) return;
+    // Switching holiday pre-ticks that holiday's transitions (plus Classic) below;
+    // they are saved separately
+    const group = next.name === "halloween" ? "spooky" : next.name;
+    transitionList.querySelectorAll("input[type=checkbox]").forEach((box) => {
+      box.checked = box.dataset.group === "classic" || box.dataset.group === group;
+    });
+    markTransitionsDirty();
+    // A heading that only repeated the old theme's default follows the new one
+    if (previous && uploadHeading.value.trim() === previous.title) uploadHeading.value = next.title;
+    uploadHeading.placeholder = next.title;
+    decorations.value = next.decorations;
+    theme.dataset.current = next.name;
+    themeDirty = true;
+    setMsg(themeStatus, "Unsaved changes");
+  });
+
+  saveTheme.addEventListener("click", async () => {
+    setMsg(themeStatus, "Saving…");
+    try {
+      const res = await fetch("/api/admin/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(readThemeForm()),
+      });
+      if (!ensureAuth(res)) return;
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Failed");
+      themeDirty = false;
+      uploadHeading.value = data.upload_heading || "";
+      uploadHeading.placeholder = data.theme_title || "";
+      themeLoaded = themeKey();
+      const label = availableThemes.find((t) => t.name === data.theme);
+      const decor = Array.from(decorations.options).find((o) => o.value === data.decorations);
+      setMsg(themeStatus, `Saved: ${label ? label.label : data.theme}, ${decor ? decor.text : data.decorations}`, "ok");
+    } catch (err) {
+      setMsg(themeStatus, err.message, "err");
+    }
+  });
 
   function readQrForm() {
     return {

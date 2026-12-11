@@ -7,11 +7,12 @@
   <title>Slideshow</title>
   <link rel="stylesheet" href="/static/style.css?v={{ boot_id }}" />
 </head>
-<body class="view-page" data-boot-id="{{ boot_id }}">
+<body class="view-page" data-boot-id="{{ boot_id }}" data-theme="{{ theme }}" data-decorations="{{ decorations }}">
   <div class="stage" id="stage">
-    <p class="empty" id="empty">Waiting for images…</p>
+    <p class="empty" id="empty">{{ empty_message }}</p>
     <div class="fx" id="fx"></div>
   </div>
+  <div class="decor" id="decor" aria-hidden="true"><canvas id="decorSnow"></canvas></div>
   <div class="badge" id="badge">New</div>
   <div class="qr-float" id="qr" hidden></div>
   <div class="view-controls" id="controls" role="toolbar" aria-label="Slideshow controls">

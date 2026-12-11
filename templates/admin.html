@@ -7,7 +7,7 @@
   <title>Slideshow admin</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
-<body class="admin-page">
+<body class="admin-page" data-theme="{{ theme }}">
   <main class="admin-wrap">
     <header class="row" style="justify-content: space-between; align-items: flex-start;">
       <div>
@@ -16,6 +16,27 @@
       </div>
       <button type="button" class="btn btn-secondary" id="logoutBtn">Log out</button>
     </header>
+
+    <section class="panel">
+      <h2>Holiday theme</h2>
+      <div class="row">
+        <label class="field">
+          Theme
+          <select id="theme"></select>
+        </label>
+        <label class="field theme-heading">
+          Upload page heading
+          <input type="text" id="uploadHeading" maxlength="80" />
+        </label>
+        <label class="field">
+          Decorations on the slideshow
+          <select id="decorations"></select>
+        </label>
+        <button type="button" class="btn btn-primary" id="saveTheme">Save</button>
+        <span class="status" id="themeStatus"></span>
+      </div>
+      <p class="muted" style="margin-top: 10px;">The theme sets the colours and ornaments on every page. Picking a holiday also pre-ticks that holiday's transitions (plus Classic) and its decorations for you — the transitions are saved separately below. Leave the heading empty to use the theme's default.</p>
+    </section>
 
     <section class="panel">
       <h2>Slideshow</h2>
@@ -109,7 +130,8 @@
           </select>
         </label>
         <button type="button" class="btn btn-secondary btn-small" data-preset="all">All</button>
-        <button type="button" class="btn btn-secondary btn-small" data-preset="spooky">Spooky only</button>
+        <button type="button" class="btn btn-secondary btn-small" data-preset="christmas">Christmas only</button>
+        <button type="button" class="btn btn-secondary btn-small" data-preset="spooky">Halloween only</button>
         <button type="button" class="btn btn-secondary btn-small" data-preset="classic">Classic only</button>
       </div>
       <div id="transitionList"></div>
@@ -117,7 +139,7 @@
         <button type="button" class="btn btn-primary" id="saveTransitions">Save transitions</button>
         <span class="status" id="transitionStatus"></span>
       </div>
-      <p class="muted" style="margin-top: 10px;">Test one on the display with <code>/view?transition=bats</code> (use the name shown under each option).</p>
+      <p class="muted" style="margin-top: 10px;">Test one on the display with <code>/view?transition=snowglobe</code> (use the name shown under each option).</p>
     </section>
 
     <section class="panel">

@@ -8,11 +8,21 @@ Phone-friendly image upload + fullscreen slideshow for events.
 |------|---------|
 | `/upload` | Guests: any number of images at once (file or camera). New uploads jump the queue. |
 | `/view` | Display machine: fullscreen slideshow. Hidden toolbar (mouse/touch/keyboard) lets you browse photos, download the current one or the whole set as a zip, and toggle fullscreen. |
-| `/admin` | Bulk upload, delete, set seconds-per-slide (password required). |
+| `/admin` | Bulk upload, delete, set seconds-per-slide, pick the holiday theme, transitions and QR code (password required). |
 
 Pages are intentionally isolated — no links between them. `/view` shows a QR code pointing guests at the site root (which serves the upload page; see below).
 
 Copy `.env.example` to `.env` and set `ADMIN_PASSWORD` (and preferably `SECRET_KEY`).
+
+## Holiday theme
+
+Pick the party's theme in `/admin` → **Holiday theme**: **Christmas**, **Halloween** or **Classic**. It sets the colours and ornaments on every page, and comes with:
+
+- **Upload page heading** — what guests see at the top of `/upload`. Leave it empty to use the theme's default (e.g. *Welcome to the Christmas Photo Share!*).
+- **Decorations on the slideshow** — a string of lights across the top of `/view`, gentle snowfall, both, or neither. They sit over the photos and under the transition effects.
+- **Transitions** — choosing a holiday pre-ticks that holiday's transitions (plus Classic) in the Transitions panel; save them there.
+
+A fresh install starts on Christmas with the Classic and Christmas transitions enabled. Upgrading a pre-theme install that had never unticked a transition switches it to the same set; one that had been curated keeps its choices, and transitions newly added for the active holiday start enabled.
 
 ## Run
 
@@ -38,13 +48,13 @@ Server listens on `http://0.0.0.0:5050`. Override with `./start.sh 2100` or `POR
 
 ## QR code
 
-`/view` overlays a QR code (bottom-right by default). In `/admin` you can toggle it, pick the corner, size (8–40% of screen height), label and theme (classic, soft, pumpkin, ghost, blood, witch, neon, bats).
+`/view` overlays a QR code (bottom-right by default). In `/admin` you can toggle it, pick the corner, size (8–40% of screen height), label and theme: classic, soft, six Halloween (pumpkin, ghost, blood, witch, neon, bats) and six Christmas (santa, holly, candy, snowman, tree, gold). Themed codes keep dark modules on a light background so they scan as reliably as the classic one.
 
 The code opens the site root (e.g. `http://192.168.1.70:8123/`), built from the address the display uses. If the display is opened as `localhost`, the server's LAN IP is used instead so phones can reach it. Set **Public URL** in `/admin` when guests should use a different address (e.g. a domain or tunnel).
 
 ## Transitions
 
-24 transitions: 3 classic (crossfade, slide, drift) and 21 spooky (lightning, fog, ghost, possessed, bleed, bats, shatter, melt, haunted-tv, portal, snuffed, spider, ashes, burn, ripple, crypt-doors, spellbook, summoning, blink, vines, tarot). Newly added transitions start enabled. Pick which are enabled and random vs in-order playback in `/admin`. Preview one on the display with `/view?transition=<name>`.
+44 transitions: 3 classic (crossfade, slide, drift), 21 spooky (lightning, fog, ghost, possessed, bleed, bats, shatter, melt, haunted-tv, portal, snuffed, spider, ashes, burn, ripple, crypt-doors, spellbook, summoning, blink, vines, tarot) and 20 Christmas (snowfall, blizzard, frost, lights, tinsel, baubles, gift, ribbon, wreath, snowglobe, sleigh, starlight, candlelight, candy-cane, snowflake, advent, aurora, tree, bells, snowman). Newly added transitions for the active holiday start enabled. Pick which are enabled and random vs in-order playback in `/admin` — the *Christmas only* / *Halloween only* / *Classic only* buttons are a quick way to switch. Preview one on the display with `/view?transition=<name>`.
 
 ## Browsing & downloading on /view
 

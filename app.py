@@ -75,11 +75,71 @@ TRANSITIONS = [
     {"name": "blink", "label": "Something blinked", "group": "spooky"},
     {"name": "vines", "label": "Creeping thorns", "group": "spooky"},
     {"name": "tarot", "label": "Tarot reveal", "group": "spooky"},
+    {"name": "snowfall", "label": "Snow drift", "group": "christmas"},
+    {"name": "blizzard", "label": "Blizzard", "group": "christmas"},
+    {"name": "frost", "label": "Frozen over", "group": "christmas"},
+    {"name": "lights", "label": "String lights", "group": "christmas"},
+    {"name": "tinsel", "label": "Tinsel garland", "group": "christmas"},
+    {"name": "baubles", "label": "Bauble drop", "group": "christmas"},
+    {"name": "gift", "label": "Gift wrap", "group": "christmas"},
+    {"name": "ribbon", "label": "Ribbon sweep", "group": "christmas"},
+    {"name": "wreath", "label": "Christmas wreath", "group": "christmas"},
+    {"name": "snowglobe", "label": "Snow globe", "group": "christmas"},
+    {"name": "sleigh", "label": "Sleigh ride", "group": "christmas"},
+    {"name": "starlight", "label": "Starlight", "group": "christmas"},
+    {"name": "candlelight", "label": "Candlelight", "group": "christmas"},
+    {"name": "candy-cane", "label": "Candy cane", "group": "christmas"},
+    {"name": "snowflake", "label": "Paper snowflake", "group": "christmas"},
+    {"name": "advent", "label": "Advent calendar", "group": "christmas"},
+    {"name": "aurora", "label": "Northern lights", "group": "christmas"},
+    {"name": "tree", "label": "Tree lights", "group": "christmas"},
+    {"name": "bells", "label": "Jingle bells", "group": "christmas"},
+    {"name": "snowman", "label": "Build a snowman", "group": "christmas"},
 ]
+# Keep new transitions at the end: _LEGACY_TRANSITIONS is the catalogue as it was
+# before "transitions_known" was tracked
 TRANSITION_NAMES = [t["name"] for t in TRANSITIONS]
+TRANSITION_GROUPS = {t["name"]: t["group"] for t in TRANSITIONS}
 # Catalogue as of state files saved before "transitions_known" was tracked
 _LEGACY_TRANSITIONS = TRANSITION_NAMES[:15]
 TRANSITION_MODES = ("random", "sequence")
+
+# Holiday look for every page. The name doubles as the transition group a fresh
+# install starts with (classic transitions are always included), except that
+# Halloween owns the "spooky" group.
+THEMES = [
+    {
+        "name": "christmas",
+        "label": "Christmas",
+        "title": "Welcome to the Christmas Photo Share!",
+        "empty": "Waiting for photos… scan the code to add yours",
+        "decorations": "lights",
+    },
+    {
+        "name": "halloween",
+        "label": "Halloween",
+        "title": "Welcome to the Halloween Photo Share!",
+        "empty": "Waiting for images…",
+        "decorations": "off",
+    },
+    {
+        "name": "classic",
+        "label": "Classic",
+        "title": "Welcome to the Photo Share!",
+        "empty": "Waiting for images…",
+        "decorations": "off",
+    },
+]
+THEME_NAMES = [t["name"] for t in THEMES]
+DEFAULT_THEME = "christmas"
+DECORATIONS = (
+    ("off", "Off"),
+    ("snow", "Snow"),
+    ("lights", "String lights"),
+    ("snow-lights", "Snow + lights"),
+)
+DECORATION_NAMES = [d[0] for d in DECORATIONS]
+UPLOAD_HEADING_MAX = 80
 
 # Order of the regular rotation; fresh guest uploads always play first regardless
 PLAYBACK_ORDERS = ("sequence", "random", "smart")
@@ -96,6 +156,12 @@ QR_THEMES = [
     {"name": "witch", "label": "Witch's brew"},
     {"name": "neon", "label": "Neon glow"},
     {"name": "bats", "label": "Bat cave"},
+    {"name": "santa", "label": "Santa's hat"},
+    {"name": "holly", "label": "Holly & berries"},
+    {"name": "candy", "label": "Candy cane"},
+    {"name": "snowman", "label": "Snowman"},
+    {"name": "tree", "label": "Christmas tree"},
+    {"name": "gold", "label": "Gold bauble"},
 ]
 QR_THEME_NAMES = [t["name"] for t in QR_THEMES]
 QR_CORNERS = ("top-left", "top-right", "bottom-left", "bottom-right")
@@ -170,15 +236,33 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _theme_by_name(name: str) -> dict:
+    return next(t for t in THEMES if t["name"] == name)
+
+
+def _theme_group(theme: str) -> str:
+    """Transition group belonging to a theme."""
+    return "spooky" if theme == "halloween" else theme
+
+
+def _theme_transitions(theme: str) -> list[str]:
+    """A theme's starting set: the classic transitions plus its own group."""
+    groups = {"classic", _theme_group(theme)}
+    return [n for n in TRANSITION_NAMES if TRANSITION_GROUPS[n] in groups]
+
+
 def _default_state() -> dict:
     return {
         "slide_duration": DEFAULT_DURATION,
-        "transitions": list(TRANSITION_NAMES),
+        "transitions": _theme_transitions(DEFAULT_THEME),
         "transitions_known": list(TRANSITION_NAMES),
         "transition_mode": "random",
         "playback_order": "sequence",
         "compat_mode": False,
         "allow_guest_downloads": True,
+        "theme": DEFAULT_THEME,
+        "upload_heading": "",
+        "decorations": _theme_by_name(DEFAULT_THEME)["decorations"],
         "qr": dict(QR_DEFAULTS),
         "images": [],
         "priority_queue": [],
@@ -205,6 +289,11 @@ def _display_config(state: dict) -> dict:
         "playback_order": state["playback_order"],
         "compat_mode": bool(state.get("compat_mode")),
         "allow_guest_downloads": bool(state.get("allow_guest_downloads", True)),
+        "theme": state["theme"],
+        "upload_heading": state["upload_heading"],
+        "theme_title": _theme_by_name(state["theme"])["title"],
+        "empty_message": _theme_by_name(state["theme"])["empty"],
+        "decorations": state["decorations"],
         "qr": state["qr"],
         "boot_id": BOOT_ID,
     }
@@ -316,11 +405,25 @@ def _load_state() -> dict:
     if not isinstance(base["slide_duration"], (int, float)) or base["slide_duration"] < 1:
         base["slide_duration"] = DEFAULT_DURATION
     base["slide_duration"] = int(base["slide_duration"])
+    if base["theme"] not in THEME_NAMES:
+        base["theme"] = DEFAULT_THEME
+    if not isinstance(base["upload_heading"], str):
+        base["upload_heading"] = ""
+    base["upload_heading"] = " ".join(base["upload_heading"].split())[:UPLOAD_HEADING_MAX]
+    if base["decorations"] not in DECORATION_NAMES:
+        base["decorations"] = _theme_by_name(base["theme"])["decorations"]
     if "transitions" in data:
-        # Newly added transitions start enabled; ones the admin unticked stay off
         known = set(data.get("transitions_known") or _LEGACY_TRANSITIONS)
         saved = _clean_transitions(data["transitions"])
-        saved += [n for n in TRANSITION_NAMES if n not in known]
+        if "theme" not in data and known <= set(saved):
+            # State from before holiday themes that never curated its transitions
+            # (everything known was on): adopt the default holiday's set
+            saved = _theme_transitions(base["theme"])
+        else:
+            # Newly added transitions for the active holiday start enabled; ones
+            # the admin unticked stay off
+            wanted = {"classic", _theme_group(base["theme"])}
+            saved += [n for n in TRANSITION_NAMES if n not in known and TRANSITION_GROUPS[n] in wanted]
         base["transitions"] = _clean_transitions(saved) or list(TRANSITION_NAMES)
     base["transitions_known"] = list(TRANSITION_NAMES)
     if base["playback_order"] not in PLAYBACK_ORDERS:
@@ -585,24 +688,36 @@ def _public_image(img: dict) -> dict:
     }
 
 
+def _page_vars() -> dict:
+    """Theme-derived values every page template renders with."""
+    with _lock:
+        config = _display_config(_load_state())
+    return {
+        "theme": config["theme"],
+        "upload_heading": config["upload_heading"] or config["theme_title"],
+        "empty_message": config["empty_message"],
+        "decorations": config["decorations"],
+    }
+
+
 @app.get("/")
 def root():
-    return render_template("upload.html")
+    return render_template("upload.html", **_page_vars())
 
 
 @app.get("/upload")
 def upload_page():
-    return render_template("upload.html")
+    return render_template("upload.html", **_page_vars())
 
 
 @app.get("/view")
 def view_page():
-    return render_template("view.html", boot_id=BOOT_ID)
+    return render_template("view.html", boot_id=BOOT_ID, **_page_vars())
 
 
 @app.get("/qr")
 def qr_page():
-    return render_template("qr.html")
+    return render_template("qr.html", **_page_vars())
 
 
 @app.get("/admin/login")
@@ -614,13 +729,13 @@ def admin_login_page():
             "ADMIN_PASSWORD is not set. Add it to .env and restart the server.",
             503,
         )
-    return render_template("login.html")
+    return render_template("login.html", **_page_vars())
 
 
 @app.get("/admin")
 @require_admin
 def admin_page():
-    return render_template("admin.html")
+    return render_template("admin.html", **_page_vars())
 
 
 @app.post("/api/admin/login")
@@ -735,6 +850,8 @@ def api_images():
                 **_display_config(state),
                 "available_transitions": TRANSITIONS,
                 "available_qr_themes": QR_THEMES,
+                "available_themes": THEMES,
+                "decoration_options": DECORATIONS,
                 "qr_size_range": QR_SIZE_RANGE,
                 "qr_page_size_range": QR_PAGE_SIZE_RANGE,
                 "images": images,
@@ -874,6 +991,20 @@ def api_admin_config():
 
     if "allow_guest_downloads" in payload:
         updates["allow_guest_downloads"] = bool(payload["allow_guest_downloads"])
+
+    if "theme" in payload:
+        if payload["theme"] not in THEME_NAMES:
+            return jsonify({"ok": False, "error": "Unknown theme"}), 400
+        updates["theme"] = payload["theme"]
+
+    if "upload_heading" in payload:
+        heading = " ".join(str(payload["upload_heading"] or "").split())
+        updates["upload_heading"] = heading[:UPLOAD_HEADING_MAX]
+
+    if "decorations" in payload:
+        if payload["decorations"] not in DECORATION_NAMES:
+            return jsonify({"ok": False, "error": "Invalid decorations"}), 400
+        updates["decorations"] = payload["decorations"]
 
     if "qr" in payload:
         with _lock:

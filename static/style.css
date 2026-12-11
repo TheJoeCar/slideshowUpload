@@ -1,15 +1,58 @@
 :root {
   --bg: #0e1116;
+  --bg-top: #141820;
   --bg-soft: #171c24;
+  --field: #0c0f14;
   --ink: #f4f1ea;
   --muted: #9aa3b2;
   --accent: #e8a317;
+  --accent-hover: #f3b83c;
   --accent-ink: #1a1200;
   --danger: #d94b4b;
   --ok: #3dbf7a;
   --line: rgba(255, 255, 255, 0.08);
+  /* Corner glows behind the upload page */
+  --glow-a: #243049;
+  --glow-b: #2a1f0e;
+  /* Ornament either side of page headings (none, or an inline SVG) */
+  --heading-ornament: none;
   --radius: 18px;
   --font: "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+/* Holiday palettes, picked in /admin; body[data-theme] is rendered from state.
+   The :root values are the Halloween look. */
+body[data-theme="christmas"] {
+  --bg: #08170f;
+  --bg-top: #0d2217;
+  --bg-soft: #0f2318;
+  --field: #06110b;
+  --ink: #f7f0e2;
+  --muted: #a4b8a9;
+  --accent: #cf3a44;
+  --accent-hover: #e04b55;
+  --accent-ink: #fff7f0;
+  --danger: #ff8078;
+  --ok: #6ad392;
+  --line: rgba(255, 240, 210, 0.12);
+  --glow-a: #12402a;
+  --glow-b: #4a1220;
+  --ornament-w: 1.9em;
+  --ornament-gap: 0.4em;
+  --heading-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Cpath fill='%231f7a4a' stroke='%23155d38' stroke-width='1.5' d='M0 0C-6 -4 -14 -6 -13 -12C-8 -12 -6 -14 -7 -18C-12 -19 -15 -23 -12 -27C-8 -26 -5 -27 -5 -31C-7 -35 -4 -40 0 -40C4 -40 7 -35 5 -31C5 -27 8 -26 12 -27C15 -23 12 -19 7 -18C6 -14 8 -12 13 -12C14 -6 6 -4 0 0Z' transform='translate(23 46) rotate(-52)'/%3E%3Cpath fill='%231f7a4a' stroke='%23155d38' stroke-width='1.5' d='M0 0C-6 -4 -14 -6 -13 -12C-8 -12 -6 -14 -7 -18C-12 -19 -15 -23 -12 -27C-8 -26 -5 -27 -5 -31C-7 -35 -4 -40 0 -40C4 -40 7 -35 5 -31C5 -27 8 -26 12 -27C15 -23 12 -19 7 -18C6 -14 8 -12 13 -12C14 -6 6 -4 0 0Z' transform='translate(41 46) rotate(52)'/%3E%3Ccircle cx='32' cy='42' r='5.5' fill='%23d7263d'/%3E%3Ccircle cx='24' cy='48' r='5' fill='%23d7263d'/%3E%3Ccircle cx='40' cy='48' r='5' fill='%23d7263d'/%3E%3Ccircle cx='30.5' cy='40.5' r='1.6' fill='%23ff9aa5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body[data-theme="halloween"] {
+  --ornament-w: 1.9em;
+  --ornament-gap: 0.4em;
+  --heading-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath fill='%235d3a1a' d='M32 12c-1-6 1-10 5-12 0 5-1 9-1 12z'/%3E%3Cellipse cx='32' cy='31' rx='30' ry='19' fill='%23f28c28'/%3E%3Cellipse cx='32' cy='31' rx='17' ry='19' fill='%23f79a3a'/%3E%3Cellipse cx='32' cy='31' rx='6' ry='19' fill='%23f28c28'/%3E%3Cpath fill='%23261a0e' d='M20 28l6-5 2 6zm24 0l-6-5-2 6zM26 39q6 5 12 0l-3 1-3-2-3 2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body[data-theme="classic"] {
+  --accent: #4f9cf9;
+  --accent-hover: #74b1fb;
+  --accent-ink: #06121f;
+  --glow-a: #1d3557;
 }
 
 *,
@@ -35,8 +78,8 @@ body {
 /* Upload page is a fixed one-screen layout: the photo preview flexes to fill what's left */
 body.upload-page {
   background:
-    radial-gradient(1200px 600px at 10% -10%, #243049 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #2a1f0e 0%, transparent 50%),
+    radial-gradient(1200px 600px at 10% -10%, var(--glow-a) 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, var(--glow-b) 0%, transparent 50%),
     var(--bg);
   height: 100vh;
   height: 100dvh;
@@ -52,6 +95,8 @@ body.upload-page {
 }
 
 .upload-shell {
+  position: relative;
+  z-index: 1;
   width: min(420px, 100%);
   height: 100%;
   max-height: 100%;
@@ -117,7 +162,7 @@ body.is-compact .greeting {
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: #0c0f14;
+  background: var(--field);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -142,10 +187,34 @@ body.is-compact .greeting {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5em;
   text-align: center;
   font-size: clamp(1.8rem, 7vw, 2.35rem);
   letter-spacing: -0.03em;
   line-height: 1.1;
+}
+
+/* Holiday ornament either side of the heading (see --heading-ornament) */
+.upload-shell h1::before,
+.upload-shell h1::after {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--ornament-w, 0);
+  height: 1.7em;
+  background: var(--heading-ornament);
+}
+
+.upload-shell h1::after {
+  transform: scaleX(-1);
+}
+
+body.is-compact .upload-shell h1 {
+  gap: 0;
+}
+
+body.is-compact .upload-shell h1::before,
+body.is-compact .upload-shell h1::after {
+  display: none;
 }
 
 .upload-shell p {
@@ -1150,10 +1219,11 @@ body[data-qr-corner="top-right"] .badge {
   position: fixed;
   top: 14px;
   right: 14px;
+  z-index: 35;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(232, 163, 23, 0.9);
-  color: #1a1200;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1284,7 +1354,7 @@ body[data-qr-corner="top-left"] .settings-panel {
   padding: 7px 8px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #0c0f14;
+  background: var(--field);
   color: var(--ink);
   font: inherit;
   font-weight: 700;
@@ -1501,7 +1571,7 @@ body[data-qr-corner="top-left"] .settings-panel {
 
 .g-btn-primary:hover,
 .g-btn-primary:focus-visible {
-  background: #f3b83c;
+  background: var(--accent-hover);
 }
 
 .g-btn-close {
@@ -1654,9 +1724,7 @@ body[data-qr-corner="top-left"] .settings-panel {
 
 /* Admin */
 body.admin-page {
-  background:
-    linear-gradient(180deg, #141820 0%, #0e1116 40%),
-    var(--bg);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 40%);
   min-height: 100dvh;
   padding: 28px 18px 60px;
 }
@@ -1710,7 +1778,7 @@ label.field input[type="text"] {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #0c0f14;
+  background: var(--field);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -1842,11 +1910,15 @@ label.field input[type="text"] {
   align-self: flex-end;
 }
 
+.theme-heading {
+  flex: 1 1 280px;
+}
+
 label.field select {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #0c0f14;
+  background: var(--field);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -1873,7 +1945,7 @@ label.field select {
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: #0c0f14;
+  background: var(--field);
   cursor: pointer;
 }
 
@@ -1903,4 +1975,852 @@ label.field select {
   background: transparent;
   color: var(--danger);
   border: 1px solid rgba(217, 75, 75, 0.45);
+}
+
+.admin-wrap h1::before {
+  content: "";
+  display: inline-block;
+  width: var(--ornament-w, 0);
+  height: 1.15em;
+  margin-right: var(--ornament-gap, 0);
+  vertical-align: -0.2em;
+  background: var(--heading-ornament);
+}
+
+/* Upload page: looping snowfall behind the card (Christmas theme).
+   Each layer is one tile taller than the screen at both ends, so sliding it by a
+   tile loops seamlessly. */
+.snow {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-repeat: repeat;
+}
+
+.snow i:first-child {
+  top: -240px;
+  bottom: -240px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.45) 0 1.1px, transparent 2px);
+  background-size: 240px 240px;
+  background-position: 20px 40px, 130px 170px, 200px 90px;
+  animation: snow-fall-sm 9s linear infinite;
+}
+
+.snow i + i {
+  top: -420px;
+  bottom: -420px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 0 3px, transparent 4.2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 2.2px, transparent 3.4px);
+  background-size: 420px 420px;
+  background-position: 90px 210px, 300px 60px;
+  animation: snow-fall-lg 16s linear infinite;
+}
+
+body.upload-page[data-theme="christmas"] .snow {
+  display: block;
+}
+
+@keyframes snow-fall-sm {
+  to { transform: translateY(240px); }
+}
+
+@keyframes snow-fall-lg {
+  to { transform: translateY(420px); }
+}
+
+/* ── Christmas transitions ─────────────────────────────────────────────── */
+
+.fx-flash-warm { background: radial-gradient(circle at 50% 50%, #fffbe6 0%, #ffd98a 45%, rgba(233, 185, 73, 0) 100%); }
+.fx-flash-ice { background: radial-gradient(circle at 50% 50%, #fff 0%, #d6ecff 40%, #9cc8ff 100%); }
+.fx-flash-gold { background: radial-gradient(circle at 50% 50%, #fff6d6 0%, #f2c14e 45%, rgba(160, 100, 0, 0) 100%); }
+.fx-flash-soft { background: radial-gradient(circle at 50% 50%, #fff 0%, rgba(255, 255, 255, 0) 70%); }
+
+/* Night sky behind sleigh, tree, tinsel and snowman */
+.fx-night {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(22, 40, 84, 0.8), rgba(5, 9, 26, 0.94) 75%);
+}
+
+.fx-stars {
+  background-image:
+    radial-gradient(circle, #fff 0 1.3px, transparent 2.2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.8px),
+    radial-gradient(ellipse at 50% 30%, rgba(22, 40, 84, 0.8), rgba(5, 9, 26, 0.94) 75%);
+  background-size: 260px 260px, 190px 190px, 100% 100%;
+  background-position: 40px 70px, 130px 20px, 0 0;
+}
+
+.fx-snow-night {
+  background: radial-gradient(ellipse at 50% 40%, rgba(60, 110, 180, 0.78), rgba(10, 30, 70, 0.94) 75%);
+}
+
+/* Snow drift: two staggered rows of drifts pile up from the bottom. Each drift
+   is a column with a domed top plus two smaller bumps, for a lumpy skyline. */
+.fx-snowbank {
+  inset: 0;
+}
+
+.fx-snowbank .drift {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  border-radius: var(--r) var(--r) 0 0;
+}
+
+.fx-snowbank .drift::before,
+.fx-snowbank .drift::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.fx-snowbank .drift::before {
+  left: 4%;
+  bottom: calc(100% - var(--r) * 0.75);
+  width: calc(var(--r) * 1.3);
+  aspect-ratio: 1;
+}
+
+.fx-snowbank .drift::after {
+  right: -6%;
+  bottom: calc(100% - var(--r) * 0.35);
+  width: calc(var(--r) * 0.9);
+  aspect-ratio: 1;
+}
+
+.fx-snowbank .drift.back,
+.fx-snowbank .drift.back::before,
+.fx-snowbank .drift.back::after {
+  background-color: #e2edf6;
+}
+
+.fx-snowbank .drift.front,
+.fx-snowbank .drift.front::before,
+.fx-snowbank .drift.front::after {
+  background-color: #fff;
+}
+
+.fx-snowbank .drift.back {
+  background-image: linear-gradient(180deg, #e2edf6 0%, #d2e1ee 100%);
+}
+
+.fx-snowbank .drift.front {
+  background-image: linear-gradient(180deg, #fff 0%, #f3f8fc 55%, #dbe8f3 100%);
+  box-shadow: 0 -10px 26px rgba(255, 255, 255, 0.5);
+}
+
+.fx-blizzard-veil {
+  inset: 0;
+  background: linear-gradient(100deg, rgba(236, 246, 255, 0.75), rgba(205, 228, 250, 0.55));
+}
+
+/* Frozen over: ice crystals creep in from the edges, then the sheet shatters */
+.fx-frost {
+  inset: 0;
+  filter: drop-shadow(0 0 6px rgba(190, 230, 255, 0.9));
+}
+
+.fx-frost svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-frost .crystal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.fx-frost-veil {
+  inset: 0;
+  background: linear-gradient(180deg, rgba(214, 236, 255, 0.9), rgba(160, 205, 245, 0.6));
+  mix-blend-mode: screen;
+}
+
+.stage .piece .ice-tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(190, 226, 255, 0.22) 50%, rgba(150, 200, 250, 0.38));
+}
+
+/* String lights (transition and decoration share the bulbs) */
+.fx-stringlights,
+.decor-lights {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
+.fx-stringlights svg,
+.decor-lights svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-stringlights .wire,
+.decor-lights .wire {
+  fill: none;
+  stroke: #22382a;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.decor-lights .wire {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+
+.fx-stringlights .bulb,
+.decor-lights .bulb {
+  position: absolute;
+  display: block;
+  width: var(--size);
+  height: calc(var(--size) * 1.4);
+  margin-left: calc(var(--size) / -2);
+  margin-top: calc(var(--size) * -0.1);
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background: radial-gradient(circle at 36% 30%, #fff 0 14%, var(--c) 48%, var(--shade) 100%);
+  box-shadow: 0 0 calc(var(--size) * 1.1) calc(var(--size) * 0.3) var(--glow);
+  transform-origin: 50% 0;
+}
+
+.fx-stringlights .bulb::before,
+.decor-lights .bulb::before {
+  content: "";
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  top: -16%;
+  height: 20%;
+  border-radius: 2px;
+  background: #2b3a2f;
+}
+
+/* Tinsel garland */
+.fx-tinsel {
+  inset: 0;
+}
+
+.fx-tinsel svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-tinsel .cord,
+.fx-tinsel .shine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.fx-tinsel .cord {
+  stroke: url(#fx-tinsel-gold);
+}
+
+.fx-tinsel .shine {
+  stroke: rgba(255, 250, 220, 0.75);
+}
+
+.fx-tinsel .orn {
+  opacity: 0;
+}
+
+/* Bauble drop */
+.fx-bauble-veil {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, #7a1024, #3a0714 70%);
+}
+
+.fx-baubles {
+  inset: 0;
+}
+
+.fx-baubles .bauble {
+  position: absolute;
+}
+
+.fx-baubles .thread {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: var(--drop);
+  margin-left: -1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(233, 185, 73, 0.85));
+}
+
+.fx-baubles svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+/* Gift wrap: paper panels, then the ribbon and bow on top, all inside .fx-wrap */
+.fx-wrap {
+  inset: 0;
+}
+
+.fx-wrap > * {
+  position: absolute;
+}
+
+.wrap-panel {
+  width: 50.1%;
+  height: 50.1%;
+  background-color: #b3122b;
+  background-image:
+    radial-gradient(circle, rgba(255, 247, 230, 0.92) 0 4.5px, transparent 5.5px),
+    radial-gradient(circle, rgba(233, 185, 73, 0.95) 0 2.5px, transparent 3.5px);
+  background-size: 72px 72px;
+}
+
+.p-0-0 { left: 0; top: 0; transform-origin: 0 50%; }
+.p-0-1 { right: 0; top: 0; transform-origin: 100% 50%; }
+.p-1-0 { left: 0; bottom: 0; transform-origin: 0 50%; }
+.p-1-1 { right: 0; bottom: 0; transform-origin: 100% 50%; }
+
+.wrap-ribbon {
+  background: linear-gradient(90deg, #a8760a, #ffe08a 45%, #f1c453 55%, #a8760a);
+}
+
+.wrap-ribbon-v {
+  left: calc(50% - var(--bw) / 2);
+  top: 0;
+  bottom: 0;
+  width: var(--bw);
+  transform-origin: 50% 0;
+}
+
+.wrap-ribbon-h {
+  top: calc(50% - var(--bw) / 2);
+  left: 0;
+  right: 0;
+  height: var(--bw);
+  transform-origin: 0 50%;
+  background: linear-gradient(180deg, #a8760a, #ffe08a 45%, #f1c453 55%, #a8760a);
+}
+
+.wrap-bow {
+  left: 50%;
+  top: 50%;
+  width: calc(var(--bw) * 3.6);
+  height: calc(var(--bw) * 2.5);
+}
+
+.wrap-bow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+/* Ribbon sweep */
+.fx-ribbon-main,
+.fx-ribbon-thin {
+  left: 50%;
+  top: 50%;
+}
+
+.fx-ribbon-main {
+  background: linear-gradient(180deg, #8f0f1c 0%, #d7263d 26%, #ff7a8a 50%, #d7263d 74%, #8f0f1c 100%);
+  box-shadow: 0 0 46px rgba(0, 0, 0, 0.35);
+}
+
+.fx-ribbon-thin {
+  background: linear-gradient(180deg, #a8760a, #ffe08a 50%, #a8760a);
+}
+
+/* Christmas wreath */
+.fx-wreath {
+  left: 50%;
+  top: 50%;
+}
+
+.fx-wreath svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.6));
+}
+
+/* Snow globe */
+.fx-globe {
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+}
+
+.globe-snow {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.globe-snow i {
+  position: absolute;
+  top: -6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+  animation: globe-fall linear infinite;
+}
+
+@keyframes globe-fall {
+  to { transform: translateY(calc(var(--globe) * 1.1)); }
+}
+
+.globe-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.8) 0 5%, rgba(255, 255, 255, 0.2) 15%, transparent 32%),
+    radial-gradient(circle at 50% 50%, transparent 60%, rgba(190, 225, 255, 0.2) 84%, rgba(255, 255, 255, 0.55) 96%, rgba(150, 195, 255, 0.4) 100%);
+  box-shadow:
+    inset -16px -22px 54px rgba(130, 170, 255, 0.2),
+    0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.fx-globe-base {
+  left: 50%;
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, #f0c75c 0%, #b8860b 50%, #7a5200 100%);
+  clip-path: polygon(3% 0, 97% 0, 87% 100%, 13% 100%);
+}
+
+/* Sleigh ride */
+.fx-sleigh {
+  left: 0;
+  top: 0;
+  color: #f6cf6a;
+}
+
+.fx-sleigh svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fx-sleigh .nose {
+  filter: drop-shadow(0 0 6px #ff4d4d);
+}
+
+/* Starlight */
+.fx-star {
+  filter: drop-shadow(0 0 24px rgba(255, 240, 190, 0.9));
+}
+
+.fx-star svg,
+.fx-sparkle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-streak {
+  width: 180vw;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 225, 0.95) 50%, transparent);
+}
+
+.fx-bloom {
+  width: 70vmin;
+  height: 70vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 230, 0.95) 0%, rgba(255, 240, 200, 0.4) 35%, transparent 70%);
+}
+
+.fx-sparkle {
+  transform-origin: 50% 50%;
+}
+
+/* Candlelight */
+.fx-hearth {
+  inset: 0;
+}
+
+.fx-hearth .flicker {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 85% at 50% 100%, rgba(255, 176, 70, 0.5), rgba(190, 80, 10, 0.22) 50%, rgba(12, 3, 0, 0.6) 100%);
+  animation: fx-flicker 1.3s ease-in-out infinite;
+}
+
+@keyframes fx-flicker {
+  0%, 100% { opacity: 1; }
+  28% { opacity: 0.8; }
+  46% { opacity: 0.94; }
+  64% { opacity: 0.72; }
+  82% { opacity: 0.9; }
+}
+
+.fx-candles {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(30vh, 34vw);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5%;
+}
+
+.fx-candles .candle {
+  height: var(--h);
+}
+
+.fx-candles .flame,
+.fx-candles .flame-core {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fx-flame 0.46s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+
+@keyframes fx-flame {
+  from { transform: scale(1, 1) rotate(-3deg); }
+  to { transform: scale(0.92, 1.1) rotate(4deg); }
+}
+
+/* Candy cane */
+.fx-candy {
+  left: 50%;
+  top: 50%;
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), transparent 18% 82%, rgba(0, 0, 0, 0.2)),
+    repeating-linear-gradient(90deg, #d7263d 0 var(--stripe), #fff7f0 var(--stripe) calc(var(--stripe) * 2));
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+}
+
+/* Paper snowflake */
+.fx-flake {
+  left: 50%;
+  top: 50%;
+  filter: drop-shadow(0 0 10px rgba(214, 236, 255, 0.95)) drop-shadow(0 0 34px rgba(150, 205, 255, 0.6));
+}
+
+.fx-flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-flake .flake-arm,
+.fx-flake .flake-hex {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.fx-flake .flake-arm { stroke-width: 3.4; }
+.fx-flake .flake-hex { stroke-width: 1.6; opacity: 0.8; }
+
+.fx-flake-veil {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(30, 70, 130, 0.55), rgba(6, 16, 40, 0.9) 75%);
+}
+
+/* Advent calendar */
+.fx-advent {
+  inset: 0;
+  perspective: 1600px;
+}
+
+.fx-advent .door {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.fx-advent .door::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border: 2px solid rgba(233, 185, 73, 0.55);
+  border-radius: 10px;
+}
+
+.fx-advent .door span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1;
+  color: #f8e9bf;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.fx-advent .c0 { background: #a3182b; }
+.fx-advent .c1 { background: #14532d; }
+.fx-advent .c2 { background: #1e3a5f; }
+
+/* Northern lights */
+.fx-aurora {
+  left: -20%;
+  width: 140%;
+  height: 64%;
+  background: linear-gradient(100deg, transparent 4%, rgba(72, 255, 178, 0.5) 26%, rgba(56, 224, 190, 0.55) 46%, rgba(94, 160, 255, 0.42) 66%, rgba(168, 110, 255, 0.4) 86%, transparent 98%);
+  filter: blur(36px);
+  mix-blend-mode: screen;
+}
+
+/* Tree lights */
+.fx-tree {
+  left: 50%;
+  top: 95%;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
+}
+
+.fx-tree svg,
+.fx-snowman svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-tree .tree-bulb,
+.fx-tree .tree-star,
+.fx-snowman [data-part] {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* Jingle bells */
+.fx-bells {
+  inset: 0;
+}
+
+.bell-drop {
+  top: 0;
+  width: calc(15vmin * var(--k, 1));
+  height: calc(26vmin * var(--k, 1));
+}
+
+.bell-swing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+}
+
+.bell-swing::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 27%;
+  margin-left: -1px;
+  background: rgba(233, 185, 73, 0.8);
+}
+
+.bell-swing svg {
+  position: absolute;
+  left: 14%;
+  top: 21%;
+  width: 72%;
+  height: 76%;
+  filter: drop-shadow(0 0 14px rgba(255, 214, 102, 0.6));
+}
+
+.bell-ring {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 96%;
+  aspect-ratio: 1;
+  margin: -48% 0 0 -48%;
+  border: 3px solid rgba(255, 224, 140, 0.9);
+  border-radius: 50%;
+}
+
+/* Snowman */
+.fx-snowman {
+  left: 50%;
+  top: 50%;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
+}
+
+/* Compatibility mode for the Christmas transitions: no filters, no blending */
+body.compat-mode .fx-frost,
+body.compat-mode .fx-star,
+body.compat-mode .fx-flake,
+body.compat-mode .fx-sleigh,
+body.compat-mode .fx-sleigh .nose,
+body.compat-mode .fx-baubles svg,
+body.compat-mode .bell-swing svg,
+body.compat-mode .wrap-bow svg,
+body.compat-mode .fx-wreath svg,
+body.compat-mode .fx-tree {
+  filter: none;
+}
+
+body.compat-mode .fx-frost-veil,
+body.compat-mode .fx-aurora {
+  mix-blend-mode: normal;
+}
+
+body.compat-mode .fx-aurora {
+  /* Live blur() is what stalls weak GPUs; the gradient still reads as aurora */
+  filter: none;
+  background: linear-gradient(100deg, transparent 4%, rgba(40, 170, 120, 0.4) 26%, rgba(40, 180, 160, 0.42) 46%, rgba(70, 130, 230, 0.34) 66%, rgba(130, 90, 210, 0.32) 86%, transparent 98%);
+}
+
+body.compat-mode .fx-snowbank .drift.front,
+body.compat-mode .fx-ribbon-main,
+body.compat-mode .fx-candy,
+body.compat-mode .globe-glass,
+body.compat-mode .fx-stringlights .bulb,
+body.compat-mode .decor-lights .bulb {
+  box-shadow: none;
+}
+
+/* Decorations on the display: above the photos, below the transition effects */
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.decor canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.decor-lights .bulb {
+  animation: bulb-twinkle 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.37s);
+}
+
+@keyframes bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.38; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor-lights .bulb,
+  .snow i,
+  .fx-hearth .flicker,
+  .fx-candles .flame,
+  .fx-candles .flame-core {
+    animation: none;
+  }
+}
+
+/* Christmas QR cards */
+.qr-theme-santa {
+  --qr-bg: #fff4e6;
+  --qr-ink: #2a0f0f;
+  border-top: calc(var(--qr-size, 18vmin) * 0.05) solid #b00020;
+  border-radius: calc(var(--qr-size, 18vmin) * 0.08) calc(var(--qr-size, 18vmin) * 0.08) calc(var(--qr-size, 18vmin) * 0.12) calc(var(--qr-size, 18vmin) * 0.12);
+}
+
+/* White fur trim hanging under the hat's brim */
+.qr-theme-santa::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--qr-size, 18vmin) * 0.03);
+  left: 0;
+  right: 0;
+  height: calc(var(--qr-size, 18vmin) * 0.026);
+  background: radial-gradient(circle at 50% 0, #fff 0 46%, transparent 48%) 0 0 / calc(var(--qr-size, 18vmin) * 0.07) 100% repeat-x;
+  pointer-events: none;
+}
+
+.qr-theme-holly {
+  --qr-bg: #f4fbf4;
+  --qr-ink: #0f3d22;
+  border: calc(var(--qr-size, 18vmin) * 0.022) solid #0f3d22;
+}
+
+/* A sprig of berries over each top corner */
+.qr-theme-holly::before,
+.qr-theme-holly::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--qr-size, 18vmin) * -0.014);
+  width: calc(var(--qr-size, 18vmin) * 0.03);
+  height: calc(var(--qr-size, 18vmin) * 0.03);
+  border-radius: 50%;
+  background: #d7263d;
+  box-shadow:
+    calc(var(--qr-size, 18vmin) * 0.036) calc(var(--qr-size, 18vmin) * 0.004) 0 #d7263d,
+    calc(var(--qr-size, 18vmin) * 0.014) calc(var(--qr-size, 18vmin) * -0.024) 0 #d7263d;
+  pointer-events: none;
+}
+
+.qr-theme-holly::before { left: calc(var(--qr-size, 18vmin) * -0.014); }
+.qr-theme-holly::after { right: calc(var(--qr-size, 18vmin) * -0.014); transform: scaleX(-1); }
+
+.qr-theme-candy {
+  --qr-bg: #fff9f5;
+  --qr-ink: #2a1414;
+  border: calc(var(--qr-size, 18vmin) * 0.032) solid transparent;
+  background:
+    linear-gradient(var(--qr-bg), var(--qr-bg)) padding-box,
+    repeating-linear-gradient(45deg, #d7263d 0 calc(var(--qr-size, 18vmin) * 0.03), #fff 0 calc(var(--qr-size, 18vmin) * 0.06)) border-box;
+}
+
+.qr-theme-snowman {
+  --qr-bg: #eef8ff;
+  --qr-ink: #16324a;
+  border-radius: calc(var(--qr-size, 18vmin) * 0.24) calc(var(--qr-size, 18vmin) * 0.24) calc(var(--qr-size, 18vmin) * 0.12) calc(var(--qr-size, 18vmin) * 0.12);
+  box-shadow:
+    0 0 calc(var(--qr-size, 18vmin) * 0.22) rgba(160, 215, 255, 0.7),
+    0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.qr-theme-tree {
+  --qr-bg: #fffdf5;
+  --qr-ink: #0b3d22;
+  outline: calc(var(--qr-size, 18vmin) * 0.022) solid #c9a227;
+  outline-offset: calc(var(--qr-size, 18vmin) * -0.012);
+}
+
+.qr-theme-gold {
+  --qr-bg: #fff8e1;
+  --qr-ink: #4a3200;
+  border: calc(var(--qr-size, 18vmin) * 0.028) solid #c9a227;
+  animation: qr-shine 3s ease-in-out infinite;
+}
+
+@keyframes qr-shine {
+  0%, 100% { box-shadow: 0 0 calc(var(--qr-size, 18vmin) * 0.14) rgba(233, 185, 73, 0.5), 0 10px 30px rgba(0, 0, 0, 0.55); }
+  50% { box-shadow: 0 0 calc(var(--qr-size, 18vmin) * 0.24) rgba(233, 185, 73, 0.8), 0 10px 30px rgba(0, 0, 0, 0.55); }
 }
